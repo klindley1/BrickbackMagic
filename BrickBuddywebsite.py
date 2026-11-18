@@ -16,8 +16,17 @@ import math
 import subprocess
 import threading
 import time
+import serial
 from collections import defaultdict
-from datetime import datetimefrom pathlib import Path
+from datetime import datetime
+from pathlib import Path
+
+ser = serial.Serial("/dev/ttyAMA0", 115200, timeout=2)
+time.sleep(2)
+def send_to_pico(bag_number):
+    message = str(bag_number) + "\n"
+    ser.write(message.encode())
+    print(f"Sent bag {bag_number} to Pico")
 
 import requests
 from flask import Flask, jsonify, request, send_from_directory
@@ -160,7 +169,9 @@ def identify_brick():    """Send the photo to Brickognize, return (part id, name
     best = items[0]
     if best.get("score", 0) < MIN_CONFIDENCE:
         return None
-    return best["id"], best.get("name", ""), best.get("score", 0)# ---------------- color detection ----------------
+    return best["id"], best.get("name", ""), best.get("score", 0)
+
+# ---------------- color detection ----------------
 def rgb_to_lab(rgb):
     """Convert RGB to Lab, a color space where distance matches how different c>
     def lin(c):
@@ -293,6 +304,10 @@ def run_one_cycle(parts):
             row, count, is_extra = pick_row(parts[brick_id])
     bag = row[COL_BAG]
     color = row.get(COL_COLOR, "")
+   # Send the assigned bag number to the Pico
+    if bag.isdigit() and 1 <= int(bag) <= 4:
+       send_to_pico(int(bag)) 
+    
     with lock:
         if is_extra:
             state["extras"] += 1
