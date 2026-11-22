@@ -28,6 +28,22 @@ def send_to_pico(bag_number):
     ser.write(message.encode())
     print(f"Sent bag {bag_number} to Pico")
 
+def send_sort_command(bag_number):
+    bag_number = str(bag_number)
+
+    if bag_number not in ["1", "2", "3", "4"]:
+        print("Invalid bag number:", bag_number)
+        return False
+
+    commands = bag_number + "\nSTART\n"
+    ser.write(commands.encode())
+    ser.flush()
+
+    print(f"Sent bag {bag_number} and START to Pico")
+
+    return True
+
+
 import requests
 from flask import Flask, jsonify, request, send_from_directory
 from PIL import Image
@@ -306,7 +322,7 @@ def run_one_cycle(parts):
     color = row.get(COL_COLOR, "")
    # Send the assigned bag number to the Pico
     if bag.isdigit() and 1 <= int(bag) <= 4:
-       send_to_pico(int(bag)) 
+    send_sort_command(bag) 
     
     with lock:
         if is_extra:
