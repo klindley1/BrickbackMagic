@@ -31,7 +31,7 @@ def send_to_pico(bag_number):
 def send_sort_command(bag_number):
     bag_number = str(bag_number)
 
-    if bag_number not in ["1", "2", "3", "4"]:
+    if bag_number not in ["0" "1", "2", "3", "4"]:
         print("Invalid bag number:", bag_number)
         return False
 
@@ -314,9 +314,11 @@ def run_one_cycle(parts):
     print(f"Brick {brick_id} ({name}), confidence {score:.0%}")
 
     if brick_id not in parts:
+        send_sort_command(0)
+        
         publish({**base, "kind": "reject", "text": "Not part of this set - reje>
                  "summary": f"{brick_id} isn't in this set"})
-        print("  Not part of this set -> reject pile")        return True
+        print("  Not part of this set -> sending to reject pile")        return True
             row, count, is_extra = pick_row(parts[brick_id])
     bag = row[COL_BAG]
     color = row.get(COL_COLOR, "")
