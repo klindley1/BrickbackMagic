@@ -165,7 +165,7 @@ def load_parts(chosen_set):  """
 # ---------------- camera + Brickognize ----------------
 def take_photo():
     subprocess.run(
-        ["rpicam-still", "-n", "-t", "2000", "-o", PHOTO_FILE],
+        ["rpicam-still","--camera", "1", "-n", "-t", "2000", "-o", PHOTO_FILE],
         check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
     )
 
